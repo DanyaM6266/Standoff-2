@@ -587,3 +587,193 @@ setInterval(() => {
   } else {
     c4Timer--;
     c4Led.visible = !c4Led.visible;
+    document.getElementById("c4Alert").innerText = "💣 БОМБА C4 УСТАНОВЛЕНА! (" + c4Timer + "с)";
+if (c4Timer <= 0) {
+scoreT++;
+rewardWin("T");
+playGunSound(90, 0.8, 0.4);
+addKillFeed("💥 ВЗРЫВ C4! Победа T");
+startRound();
+return;
+}
+}
+document.getElementById("timer").innerText = c4Planted ? ("💣 " + c4Timer + "с") : (String(Math.floor(roundTime / 60)).padStart(2, "0") + ":" + String(roundTime % 60).padStart(2, "0"));
+const aliveCT = bots.filter(b => b.team === "CT" && b.alive).length + (playerTeam === "CT" && playerHP > 0 ? 1 : 0);
+const aliveT = bots.filter(b => b.team === "T" && b.alive).length + (playerTeam === "T" && playerHP > 0 ? 1 : 0);
+if (aliveT === 0 && !c4Planted) {
+scoreCT++;
+rewardWin("CT");
+addKillFeed("🛡️ Все террористы уничтожены!");
+startRound();
+} else if (aliveCT === 0) {
+scoreT++;
+rewardWin("T");
+addKillFeed("💣 Спецназ уничтожен!");
+startRound();
+}
+}, 1000);
+let prevTime = performance.now(), lastNetSend = 0;
+function animate(now) {
+requestAnimationFrame(animate);
+if (document.getElementById("lobby").style.display !== "none") return;
+const dt = Math.min(0.05, (now - prevTime) / 1000);
+prevTime = now;
+if (wMesh && wMesh.position.z < -0.45) wMesh.position.z += dt * 0.8;
+if (firing) tryPlayerFire(now);
+if (playerHP > 0) {
+camera.rotation.order = "YXZ";
+camera.rotation.y = yaw;
+camera.rotation.x = pitch;
+const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+const move = new THREE.Vector3().addScaledVector(forward, -joyVec.y).addScaledVector(right, joyVec.x);
+if (move.length() > 0) move.normalize().multiplyScalar(8.5 * dt);
+const nextX = playerPos.clone();
+nextX.x += move.x;
+if (!checkBoxCollision(nextX, 0.5)) playerPos.x = nextX.x;
+  const nextZ = playerPos.clone();
+nextZ.z += move.z;
+if (!checkBoxCollision(nextZ, 0.5)) playerPos.z = nextZ.z;
+playerVelY -= 18 * dt;
+playerPos.y += playerVelY * dt;
+if (playerPos.y <= 1.7) {
+playerPos.y = 1.7;
+playerVelY = 0;
+onGround = true;
+}
+camera.position.copy(playerPos);
+if (netChannel && onlineMode && now - lastNetSend > 80) {
+lastNetSend = now;
+netChannel.send({ type: "broadcast", event: "pos", payload: { id: state.customId, nick: state.nick, team: playerTeam, x: playerPos.x, y: playerPos.y, z: playerPos.z, yaw, hp: playerHP } });
+}
+}
+const c4Btn = document.getElementById("c4Btn");
+const nearSite = playerPos.distanceTo(siteA) < 3.5 || playerPos.distanceTo(siteB) < 3.5;
+if (playerTeam === "T" && !c4Planted && nearSite && playerHP > 0) {
+c4Btn.style.display = "block";
+c4Btn.innerText = c4Acting ? ("💣 ЗАКЛАДКА: " + Math.floor(c4Progress * 33) + "%") : "💣 ЗАЛОЖИТЬ C4";
+if (c4Acting) {
+c4Progress += dt;
+if (c4Progress >= 3) {
+c4Planted = true;
+c4Acting = false;
+c4Pos.copy(playerPos);
+c4Pos.y = 0.1;
+c4Mesh.position.copy(c4Pos);
+c4Mesh.visible = true;
+document.getElementById("c4Alert").style.display = "block";
+addKillFeed("💣 Вы установили бомбу C4!");
+if (netChannel && onlineMode) netChannel.send({ type: "broadcast", event: "c4", payload: { planted: true, x: c4Pos.x, z: c4Pos.z } });
+}
+}
+} else if (playerTeam === "CT" && c4Planted && playerPos.distanceTo(c4Pos) < 3.5 && playerHP > 0) {
+c4Btn.style.display = "block";
+c4Btn.innerText = c4Acting ? ("🔧 РАЗМИНИРОВАНИЕ: " + Math.floor(c4Progress * 25) + "%") : "🔧 РАЗМИНИРОВАТЬ C4";
+if (c4Acting) {
+c4Progress += dt;
+if (c4Progress >= 4) {
+scoreCT++;
+rewardWin("CT");
+addKillFeed("🛡️ Бомба разминирована! Победа CT");
+startRound();
+}
+}
+} else {
+c4Btn.style.display = "none";
+}
+for (const b of bots) {
+if (!b.alive) continue;
+let enemyPos = null, enemyBot = null, minDist = 45;
+if (b.team !== playerTeam && playerHP > 0) {
+const d = b.mesh.position.distanceTo(playerPos);
+const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+if (d < minDist && rayHitsWall(bEye, playerPos.clone().sub(bEye).normalize(), d) >= d - 0.5) {
+minDist = d;
+enemyPos = playerPos.clone();
+}
+}
+for (const other of bots) {
+if (!other.alive || other.team === b.team) continue;
+const d = b.mesh.position.distanceTo(other.mesh.position);
+const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+const oEye = other.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+if (d < minDist && rayHitsWall(bEye, oEye.clone().sub(bEye).normalize(), d) >= d - 0.5) {
+minDist = d;
+enemyPos = oEye;
+enemyBot = other;
+}
+}
+if (enemyPos) {
+b.mesh.lookAt(enemyPos.x, b.mesh.position.y, enemyPos.z);
+if (now - b.lastFire > 550) {
+b.lastFire = now;
+addTracer(b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), enemyPos, b.team === "CT" ? 0x00bbf9 : 0xff2a5f);
+playGunSound(260, 0.08, 0.06);
+if (Math.random() < 0.35) {
+if (enemyBot) {
+enemyBot.hp -= 26;
+if (enemyBot.hp <= 0) {
+enemyBot.alive = false;
+enemyBot.mesh.rotation.x = Math.PI / 2;
+enemyBot.mesh.position.y = 0.2;
+addKillFeed(b.name + " [AKR] " + enemyBot.name);
+}
+} else {
+playerHP -= 18;
+updateHud();
+if (playerHP <= 0) addKillFeed(b.name + " убил вас!");
+}
+}
+}
+} else {
+if (now > b.nextThink || b.mesh.position.distanceTo(b.targetPos) < 1.5) {
+b.nextThink = now + 2500 + Math.random() * 1500;
+if (b.team === "T" && !c4Planted) b.targetPos = Math.random() < 0.5 ? siteA.clone() : siteB.clone();
+else if (b.team === "CT" && c4Planted) b.targetPos = c4Pos.clone();
+else b.targetPos = new THREE.Vector3((Math.random() - 0.5) * 60, 0, (Math.random() - 0.5) * 60);
+}
+const moveDir = b.targetPos.clone().sub(b.mesh.position);
+moveDir.y = 0;
+if (moveDir.length() > 0.2) {
+moveDir.normalize();
+b.mesh.lookAt(b.mesh.position.x + moveDir.x, b.mesh.position.y, b.mesh.position.z + moveDir.z);
+const nextPos = b.mesh.position.clone().addScaledVector(moveDir, 5.2 * dt);
+nextPos.y = 1.0;
+if (!checkBoxCollision(nextPos, 0.55)) {
+b.mesh.position.x = nextPos.x;
+  b.targetPos.z += (Math.random() - 0.5) * 14;
+}
+}
+if (b.team === "T" && !c4Planted && (b.mesh.position.distanceTo(siteA) < 3 || b.mesh.position.distanceTo(siteB) < 3)) {
+c4Planted = true;
+c4Pos.copy(b.mesh.position);
+c4Pos.y = 0.1;
+c4Mesh.position.copy(c4Pos);
+c4Mesh.visible = true;
+document.getElementById("c4Alert").style.display = "block";
+addKillFeed("💣 " + b.name + " установил C4!");
+addChatMessage(b.name, "T", "Бомба на пленте, держим!")
+  {
+    if (b.team === "CT" && c4Planted && b.mesh.position.distanceTo(c4Pos) < 2.5 && Math.random() < 0.01) {
+scoreCT++;
+rewardWin("CT");
+addKillFeed("🛡️ " + b.name + " разминировал C4!");
+startRound();
+}
+}
+}
+for (let i = tracers.length - 1; i >= 0; i--) {
+const trItem = tracers.at(i);
+trItem.life--;
+if (trItem.life <= 0) {
+scene.remove(trItem.mesh);
+tracers.splice(i, 1);
+}
+}
+renderer.render(scene, camera);
+}
+window.addEventListener("resize", () => {
+camera.aspect = innerWidth / innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth, innerHeight);
+});
