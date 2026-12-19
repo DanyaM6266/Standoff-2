@@ -777,3 +777,13 @@ camera.aspect = innerWidth / innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(innerWidth, innerHeight);
 });
+window.startGame = startGame;
+window.exitToLobby = exitToLobby;
+window.equip = equip;
+window.toggleScope = toggleScope;
+window.reloadWeapon = reloadWeapon;
+window.jump = jump;
+window.sendChat = sendChat;
+window.startC4Action = startC4Action;
+window.stopC4Action = stopC4Action;
+  
