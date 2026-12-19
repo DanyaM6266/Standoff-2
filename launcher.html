@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Standoff 2 Launcher</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:radial-gradient(circle at top,#1e293b 0%,#090d16 65%,#05070c 100%);color:#fff;font-family:sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+.header{display:flex;justify-content:space-between;align-items:center;background:#0f172acc;border:1px solid #334155;padding:12px 16px;border-radius:16px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#70e000;font-weight:bold;background:#70e00018;padding:4px 10px;border-radius:20px;border:1px solid #70e00055}
+.dot{width:8px;height:8px;border-radius:50%;background:#70e000;box-shadow:0 0 8px #70e000}
+.hero{background:linear-gradient(135deg,#1e1b08,#111827);border:2px solid #ffd60a55;border-radius:20px;padding:20px 16px;text-align:center;box-shadow:0 12px 30px #0008;display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.ver{display:inline-block;margin:0 auto;background:#ffd60a;color:#000;font-weight:900;font-size:11px;padding:3px 10px;border-radius:8px}
+.profile-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b0f17;border:1px solid #334155;padding:10px;border-radius:12px;font-size:12px;text-align:left}
+.news{background:#0f172acc;border:1px solid #334155;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.news-item{font-size:12px;opacity:.88;line-height:1.4;padding-left:10px;border-left:3px solid #00bbf9}
+.launch-box{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.play-row{display:flex;align-items:center;gap:12px}
+#so2Avatar{width:66px;height:66px;border-radius:16px;border:2px solid #ffd60a;box-shadow:0 0 18px #ffd60a55;flex-shrink:0;background:#0b0f17}
+.btn-play{flex:1;height:66px;padding:0 14px;border-radius:16px;border:2px solid #fff;background:linear-gradient(90deg,#ffd60a,#ff9e00);color:#000;font-weight:900;font-size:16px;letter-spacing:0.5px;cursor:pointer;box-shadow:0 0 24px #ffd60a55;display:flex;align-items:center;justify-content:center;text-align:center}
+.btn-play:active{transform:scale(0.98)}
+.btn-sec{width:100%;padding:12px;border-radius:12px;border:1px solid #00f5d455;background:#0f172a;color:#00f5d4;font-weight:bold;font-size:13px;cursor:pointer}
+.pbar{width:100%;height:10px;background:#0f172a;border-radius:8px;overflow:hidden;border:1px solid #334155;display:none}
+.pfill{width:0%;height:100%;background:linear-gradient(90deg,#00f5d4,#70e000);transition:width 0.15s}
+</style>
+</head>
+<body>
+
+<div>
+  <div class="header">
+    <div>
+      <b style="font-size:16px;color:#ffd60a">SO2 LAUNCHER</b>
+      <div style="font-size:11px;opacity:.7">Web 3D Edition</div>
+    </div>
+    <div class="status"><span class="dot"></span> Серверы онлайн</div>
+  </div>
+
+  <div class="hero">
+    <span class="ver">ОБНОВЛЕНИЕ 0.30 • SANDSTONE</span>
+    <h1 style="font-size:25px;letter-spacing:1px;color:#fff">STANDOFF 2 WEB</h1>
+    <p style="font-size:13px;opacity:.85">3D-шутер в браузере с сетевыми матчами, рынком игроков, кейсами, кланами и закладкой бомбы C4.</p>
+
+    <div class="profile-bar">
+      <div><span style="opacity:.6">Боец:</span><br><b id="pNick" style="color:#00f5d4">Новый игрок</b></div>
+      <div><span style="opacity:.6">Ваш ID:</span><br><b id="pId" style="color:#ffd60a;font-family:monospace">Создаётся при входе</b></div>
+      <div><span style="opacity:.6">Баланс:</span><br><b id="pGold" style="color:#ffd60a">500 G</b></div>
+      <div><span style="opacity:.6">Клан:</span><br><b id="pClan" style="color:#ff9e00">Нет</b></div>
+    </div>
+  </div>
+
+  <div class="news">
+    <b style="color:#ffd60a;font-size:13px">📰 ЧТО НОВОГО В ЭТОЙ ВЕРСИИ:</b>
+    <div class="news-item"><b>Сетевой режим + Боты:</b> играйте с друзьями онлайн или тренируйтесь с ботами, которые отвечают в чат!</div>
+    <div class="news-item"><b>Арсенал и Скины:</b> AKR, M4A1-S, AWM с прицелом, G22 и Karambit Gold.</div>
+    <div class="news-item"><b>Рынок и Кланы:</b> выставляйте скины на продажу другим игрокам за Gold.</div>
+  </div>
+</div>
+
+<div class="launch-box">
+  <div class="pbar" id="pbar"><div class="pfill" id="pfill"></div></div>
+  <div id="loadTxt" style="text-align:center;font-size:12px;color:#00f5d4;display:none">Подключение к серверам... 0%</div>
+
+  <div class="play-row" id="playRow">
+    <canvas id="so2Avatar" width="120" height="120"></canvas>
+    <button class="btn-play" id="playBtn" onclick="launchGame()">▶ ЗАПУСТИТЬ STANDOFF 2</button>
+  </div>
+
+  <button class="btn-sec" onclick="location.href='https://github.io'">🟦 Перейти в Geometry Dash</button>
+</div>
+
+<script>
+// Отрисовка оригинальной аватарки Standoff 2 (оперативник в балаклаве и золотых тактических очках)
+(function drawStandoffIcon() {
+  const cv = document.getElementById("so2Avatar");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+
+  // Огненно-золотой фон как на иконке Standoff 2
+  const bg = ctx.createRadialGradient(60, 48, 10, 60, 60, 75);
+  bg.addColorStop(0, "#ff9e00");
+  bg.addColorStop(0.55, "#b45309");
+  bg.addColorStop(1, "#0f172a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 120, 120);
+
+  // Прицел на фоне
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(60, 56, 42, 0, Math.PI * 2);
+  ctx.moveTo(60, 8); ctx.lineTo(60, 22);
+  ctx.moveTo(60, 90); ctx.lineTo(60, 104);
+  ctx.moveTo(12, 56); ctx.lineTo(26, 56);
+  ctx.moveTo(94, 56); ctx.lineTo(108, 56);
+  ctx.stroke();
+
+  // Плечи и бронежилет бойца
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(16, 120);
+  ctx.quadraticCurveTo(22, 86, 60, 86);
+  ctx.quadraticCurveTo(98, 86, 104, 120);
+  ctx.fill();
+
+  // Тактический шлем и балаклава
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(60, 54, 27, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Шлем сверху с золотым бликом
+  ctx.fillStyle = "#334155";
+  ctx.beginPath();
+  ctx.arc(60, 48, 28, Math.PI, 0);
+  ctx.fill();
+  ctx.strokeStyle = "#ffd60a";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(60, 48, 28, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.stroke();
+
+  // Светящиеся золотые тактические очки (визор)
+  const visorGrad = ctx.createLinearGradient(36, 48, 84, 62);
+  visorGrad.addColorStop(0, "#ffd60a");
+  visorGrad.addColorStop(0.5, "#fff3b0");
+  visorGrad.addColorStop(1, "#ff9e00");
+  ctx.fillStyle = visorGrad;
+  ctx.beginPath();
+  ctx.moveTo(36, 50);
+  ctx.lineTo(84, 50);
+  ctx.lineTo(80, 63);
+  ctx.lineTo(63, 63);
+  ctx.lineTo(60, 59);
+  ctx.lineTo(57, 63);
+  ctx.lineTo(40, 63);
+  ctx.closePath();
+  ctx.fill();
+
+  // Бейдж "SO2" внизу
+  ctx.fillStyle = "#000000cc";
+  ctx.fillRect(36, 98, 48, 17);
+  ctx.fillStyle = "#ffd60a";
+  ctx.font = "900 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SO2", 60, 111);
+})();
+
+try {
+  const st = JSON.parse(localStorage.getItem("so2_state") || "null");
+  if (st) {
+    if (st.nick) document.getElementById("pNick").innerText = st.nick;
+    if (st.customId) document.getElementById("pId").innerText = st.customId;
+    if (typeof st.gold === "number") document.getElementById("pGold").innerText = st.gold + " G";
+    if (st.clan) document.getElementById("pClan").innerText = "[" + st.clan + "]";
+  }
+} catch (e) {}
+
+function launchGame() {
+  const row = document.getElementById("playRow");
+  const bar = document.getElementById("pbar");
+  const fill = document.getElementById("pfill");
+  const txt = document.getElementById("loadTxt");
+
+  row.style.display = "none";
+  bar.style.display = "block";
+  txt.style.display = "block";
+
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 20;
+    fill.style.width = p + "%";
+    txt.innerText = p < 60 ? ("Загрузка 3D-ассетов... " + p + "%") : ("Синхронизация профиля... " + p + "%");
+    if (p >= 100) {
+      clearInterval(iv);
+      location.href = "index.html";
+    }
+  }, 140);
+}
+</script>
+</body>
+</html>
