@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Standoff 2 Web 3D</title>
+<script src="https://telegram.org/js/telegram-web-app.js "></script>
+<script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;width:100vw}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.menu{position:fixed;inset:0;background:radial-gradient(circle at center,#1e293b,#090d16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:30;padding:20px;text-align:center}
+.btn{padding:14px 28px;border-radius:12px;font-weight:900;font-size:16px;border:2px solid #ffd60a;background:#ffd60a;color:#000;cursor:pointer;width:100%;max-width:280px}
+.btn.ct{background:#00bbf9;border-color:#fff;color:#000}
+.btn.t{background:#ff9e00;border-color:#fff;color:#000}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}
+.top-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#0009;padding:6px 14px;border-radius:10px;border:1px solid #ffffff33;font-weight:900}
+.c4-alert{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#ff2a5fcc;padding:5px 14px;border-radius:8px;font-weight:900;font-size:13px;display:none}
+#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px}
+#crosshair::before,#crosshair::after{content:"";position:absolute;background:#00f5d4}
+#crosshair::before{top:8px;left:0;width:18px;height:2px}
+#crosshair::after{left:8px;top:0;width:2px;height:18px}
+#scope{position:fixed;inset:0;background:radial-gradient(circle,transparent 28%,#000 31%);display:none;z-index:8;pointer-events:none}
+#scope::before,#scope::after{content:"";position:absolute;background:#000}
+#scope::before{top:50%;left:0;width:100%;height:2px}
+#scope::after{left:50%;top:0;width:2px;height:100%}
+.stats{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:16px;background:#0009;padding:6px 16px;border-radius:10px;font-weight:900;font-size:15px}
+.w-bar{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+.w-btn{background:#0f172acc;border:1px solid #475569;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:bold}
+.w-btn.act{border-color:#ffd60a;color:#ffd60a}
+#joyZone{position:absolute;bottom:20px;left:20px;width:120px;height:120px;border-radius:50%;background:#ffffff15;border:2px solid #ffffff33;pointer-events:auto}
+#joyStick{position:absolute;top:40px;left:40px;width:40px;height:40px;border-radius:50%;background:#ffd60acc}
+.act-btns{position:absolute;bottom:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto}
+.abtn{width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#0f172acc;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.abtn.fire{background:#ff2a5fdd;width:68px;height:68px;font-size:14px}
+#c4Btn{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#ff9e00;color:#000;font-weight:900;border:2px solid #fff;display:none;pointer-events:auto}
+#killfeed{position:absolute;top:52px;left:10px;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="err" style="display:none;position:fixed;top:0;left:0;right:0;background:#600;color:#fff;padding:8px;font-size:11px;z-index:99"></div>
+<script>window.onerror=function(m,u,l){const e=document.getElementById('err');e.style.display='block';e.innerHTML+=m+' ('+l+')<br>';};</script>
+
+<div class="menu" id="menu">
+  <h1 style="color:#ffd60a;font-size:28px;letter-spacing:1px">STANDOFF 2 WEB</h1>
+  <p style="opacity:.8;font-size:13px;max-width:300px">Закладка бомбы C4 • Умные боты • Детализированное 3D-оружие и честная коллизия пуль</p>
+  <button class="btn ct" onclick="startGame('CT')">🛡️ Играть за Спецназ (CT)</button>
+  <button class="btn t" onclick="startGame('T')">💣 Играть за Террористов (T)</button>
+</div>
+
+<canvas id="c"></canvas>
+<div id="scope"></div>
+
+<div id="hud">
+  <div class="top-bar">
+    <span style="color:#00bbf9" id="scCT">CT: 0</span>
+    <span id="timer" style="color:#ffd60a;font-size:18px">01:30</span>
+    <span style="color:#ff9e00" id="scT">T: 0</span>
+  </div>
+  <div class="c4-alert" id="c4Alert">💣 БОМБА C4 УСТАНОВЛЕНА! (35с)</div>
+  <div id="killfeed"></div>
+  <div id="crosshair"></div>
+
+  <div class="w-bar">
+    <button class="w-btn act" id="wb_0" onclick="equip(0)">AKR</button>
+    <button class="w-btn" id="wb_1" onclick="equip(1)">M4A1-S</button>
+    <button class="w-btn" id="wb_2" onclick="equip(2)">AWM</button>
+    <button class="w-btn" id="wb_3" onclick="equip(3)">G22</button>
+    <button class="w-btn" id="wb_4" onclick="equip(4)">Karambit</button>
+  </div>
+
+  <button id="c4Btn" onpointerdown="startC4Action()" onpointerup="stopC4Action()">💣 ЗАЛОЖИТЬ C4</button>
+
+  <div class="stats">
+    <span style="color:#70e000" id="hpTxt">❤️ 100</span>
+    <span style="color:#ffd60a" id="ammoTxt">🔫 30 / 90</span>
+  </div>
+
+  <div id="joyZone"><div id="joyStick"></div></div>
+
+  <div class="act-btns">
+    <button class="abtn" onclick="toggleScope()">🎯</button>
+    <button class="abtn" onclick="reloadWeapon()">🔄 R</button>
+    <button class="abtn" onclick="jump()">⬆️</button>
+    <button class="abtn fire" onpointerdown="firing=true" onpointerup="firing=false" onpointerleave="firing=false">ОГОНЬ</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
