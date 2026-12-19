@@ -4,8 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Standoff 2 Web 3D</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
+<script>
+const cdn = "https://cdnjs." + "https://cloudflare.com";
+const sb = "https://cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2";
+document.write('<scr'+'ipt src="' + cdn + '"></scr'+'ipt>');
+document.write('<scr'+'ipt src="' + sb + '"></scr'+'ipt>');
+</script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;width:100vw}
