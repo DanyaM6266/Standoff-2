@@ -54,7 +54,7 @@ body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height
 <div class="start-screen" id="startScreen">
   <h1 style="color:#ffd60a;font-size:28px;letter-spacing:1px">STANDOFF 2 • 3D</h1>
   <div id="myIdLabel" style="background:#1e293b;border:1px solid #475569;padding:6px 14px;border-radius:10px;font-family:monospace;color:#00f5d4">ID: 00000000</div>
-  <p style="font-size:13px;opacity:.8;max-width:290px">Выбери сторону и сразу врывайся на карту Sandstone! Сетевую игру можно включить кнопкой в верхнем левом углу.</p>
+  <p style="font-size:13px;opacity:.8;max-width:290px">Выбери сторону и врывайся на Sandstone! Сетевую игру можно включить кнопкой в верхнем левом углу.</p>
   <button class="btn ct" id="btnCT">🛡️ Играть за Спецназ (CT)</button>
   <button class="btn t" id="btnT">💣 Играть за Террористов (T)</button>
 </div>
@@ -64,14 +64,12 @@ body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height
 
 <div id="hud">
   <button id="netBtn" onclick="toggleNetwork()">🌐 Сеть: ВЫКЛ</button>
-
   <div class="top-bar">
     <span style="color:#00bbf9" id="scCT">CT: 0</span>
     <span id="timer" style="color:#ffd60a;font-size:16px">01:30</span>
     <span style="color:#ff9e00" id="scT">T: 0</span>
   </div>
   <div class="c4-alert" id="c4Alert">💣 БОМБА C4 УСТАНОВЛЕНА! (35с)</div>
-
   <div class="chat-box">
     <div class="chat-msgs" id="chatMsgs"></div>
     <div class="chat-inp">
@@ -79,10 +77,8 @@ body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height
       <button onclick="sendChat()">➤</button>
     </div>
   </div>
-
   <div id="killfeed"></div>
   <div id="crosshair"></div>
-
   <div class="w-bar">
     <button class="w-btn act" id="wb_0" onclick="equip(0)">AKR</button>
     <button class="w-btn" id="wb_1" onclick="equip(1)">M4A1-S</button>
@@ -90,26 +86,22 @@ body{background:#0b0f17;color:#fff;font-family:sans-serif;overflow:hidden;height
     <button class="w-btn" id="wb_3" onclick="equip(3)">G22</button>
     <button class="w-btn" id="wb_4" onclick="equip(4)">Karambit</button>
   </div>
-
   <button id="c4Btn" onpointerdown="startC4Action()" onpointerup="stopC4Action()">💣 ЗАЛОЖИТЬ C4</button>
-
   <div class="stats">
     <span style="color:#70e000" id="hpTxt">❤️ 100</span>
     <span style="color:#ffd60a" id="ammoTxt">🔫 30 / 90</span>
   </div>
-
   <div id="joyZone"><div id="joyStick"></div></div>
-
   <div class="act-btns">
     <button class="abtn" onclick="toggleScope()">🎯</button>
     <button class="abtn" onclick="reloadWeapon()">🔄 R</button>
     <button class="abtn" onclick="jump()">⬆️</button>
-    <button class="abtn fire" onpointerdown="firing=true" onpointerup="firing=false" onpointerleave="firing=false">ОГОНЬ</button>
+    <button class="abtn fire" ontouchstart="event.preventDefault();firing=true;tryPlayerFire(performance.now())" ontouchend="firing=false" onmousedown="firing=true" onmouseup="firing=false">ОГОНЬ</button>
   </div>
 </div>
 <script>
-const SB_URL = "https://omistbhflexcokhzbdbk.supabase.co";
-const SB_KEY = "sb_publishable_J-NHqaCPN485z6doe4CdxQ_V9ln6RvH";
+const SB_URL = "ВСТАВЬ_СЮДА_PROJECT_URL_НОВОГО_ПРОЕКТА";
+const SB_KEY = "ВСТАВЬ_СЮДА_КЛЮЧ_НОВОГО_ПРОЕКТА";
 const sbClient = (window.supabase && SB_URL.startsWith("http")) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
 const customId = localStorage.getItem("so2_cid") || String(Math.floor(10000000 + Math.random() * 90000000));
@@ -207,79 +199,98 @@ scene.add(camera);
 
 function buildWeaponModel(type) {
   const g = new THREE.Group();
-  const goldSkin = new THREE.MeshStandardMaterial({ map: makeTex("#1e1b08", "#ffd60a", "camo"), metalness: 0.55, roughness: 0.3 });
-  const neonSkin = new THREE.MeshStandardMaterial({ map: makeTex("#090d16", "#00f5d4", "camo"), metalness: 0.55, roughness: 0.3 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+  const goldSkin = new THREE.MeshStandardMaterial({ map: makeTex("#1e1b08", "#ffd60a", "camo"), metalness: 0.6, roughness: 0.25 });
+  const neonSkin = new THREE.MeshStandardMaterial({ map: makeTex("#090d16", "#00f5d4", "camo"), metalness: 0.6, roughness: 0.25 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7c3f1d, roughness: 0.6 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.2 });
 
   if (type === "AKR") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.45), goldSkin);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.38, 8), metal);
-    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.38);
-    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.25), goldSkin);
-    stock.position.set(0, -0.03, 0.32);
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.22, 0.09), metal);
-    mag.position.set(0, -0.14, -0.06); mag.rotation.x = 0.28;
-    g.add(body, barrel, stock, mag);
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.42), goldSkin);
+    const dustCover = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.36), darkMetal);
+    dustCover.position.set(0, 0.06, 0.02);
+    const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.075, 0.24), wood);
+    handguard.position.set(0, 0.01, -0.31);
+    const gasTube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 8), metal);
+    gasTube.rotation.x = Math.PI / 2; gasTube.position.set(0, 0.055, -0.31);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.22, 8), darkMetal);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.52);
+    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 8), metal);
+    muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, 0.02, -0.63);
+    const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.045, 0.02), darkMetal);
+    frontSight.position.set(0, 0.05, -0.58);
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.11, 0.26), wood);
+    stock.position.set(0, -0.025, 0.33); stock.rotation.x = -0.08;
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.12, 0.065), darkMetal);
+    grip.position.set(0, -0.09, 0.12); grip.rotation.x = -0.25;
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.24, 0.085), goldSkin);
+    mag.position.set(0, -0.15, -0.06); mag.rotation.x = 0.32;
+    g.add(receiver, dustCover, handguard, gasTube, barrel, muzzle, frontSight, stock, grip, mag);
   } else if (type === "M4A1-S") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.44), neonSkin);
-    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.34, 10), metal);
-    silencer.rotation.x = Math.PI / 2; silencer.position.set(0, 0.015, -0.42);
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.08), metal);
-    mag.position.set(0, -0.13, -0.05); mag.rotation.x = 0.15;
-    const holo = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.09), metal);
-    holo.position.set(0, 0.085, 0.02);
-    g.add(body, silencer, mag, holo);
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.4), neonSkin);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.02, 0.56), darkMetal);
+    rail.position.set(0, 0.06, -0.12);
+    const handguard = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.26, 10), metal);
+    handguard.rotation.x = Math.PI / 2; handguard.position.set(0, 0.015, -0.32);
+    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.32, 12), darkMetal);
+    silencer.rotation.x = Math.PI / 2; silencer.position.set(0, 0.015, -0.58);
+    const holo = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.065, 0.095), darkMetal);
+    holo.position.set(0, 0.095, 0.02);
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.045, 0.01), new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
+    lens.position.set(0, 0.095, -0.025);
+    const stockTube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.24, 8), metal);
+    stockTube.rotation.x = Math.PI / 2; stockTube.position.set(0, 0.01, 0.3);
+    const stockPad = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.13, 0.14), darkMetal);
+    stockPad.position.set(0, -0.01, 0.36);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.12, 0.06), darkMetal);
+    grip.position.set(0, -0.09, 0.11); grip.rotation.x = -0.22;
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.21, 0.08), metal);
+    mag.position.set(0, -0.14, -0.05); mag.rotation.x = 0.14;
+    g.add(receiver, rail, handguard, silencer, holo, lens, stockTube, stockPad, grip, mag);
   } else if (type === "AWM") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.65), neonSkin);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.55, 8), metal);
-    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.55);
-    const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.32, 12), metal);
-    scopeTube.rotation.x = Math.PI / 2; scopeTube.position.set(0, 0.11, -0.05);
-    g.add(body, barrel, scopeTube);
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.68), neonSkin);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.56, 10), darkMetal);
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.025, -0.58);
+    const brake = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.036, 0.07), metal);
+    brake.position.set(0, 0.025, -0.86);
+    const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.025, 0.34, 12), darkMetal);
+    scopeTube.rotation.x = Math.PI / 2; scopeTube.position.set(0, 0.115, -0.05);
+    const scopeBell = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.09, 12), metal);
+    scopeBell.rotation.x = Math.PI / 2; scopeBell.position.set(0, 0.115, -0.22);
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.13, 0.28), neonSkin);
+    stock.position.set(0, -0.02, 0.42);
+    const bipod1 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), metal);
+    bipod1.position.set(-0.04, -0.09, -0.32); bipod1.rotation.z = 0.25;
+    const bipod2 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), metal);
+    bipod2.position.set(0.04, -0.09, -0.32); bipod2.rotation.z = -0.25;
+    g.add(chassis, barrel, brake, scopeTube, scopeBell, stock, bipod1, bipod2);
   } else if (type === "G22") {
-    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, 0.24), goldSkin);
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.065), metal);
-    grip.position.set(0, -0.08, 0.06); grip.rotation.x = -0.2;
-    g.add(slide, grip);
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.062, 0.25), goldSkin);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.025, 0.23), darkMetal);
+    frame.position.set(0, -0.038, 0.005);
+    const barrelTip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.03, 8), metal);
+    barrelTip.rotation.x = Math.PI / 2; barrelTip.position.set(0, 0.005, -0.13);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.14, 0.065), darkMetal);
+    grip.position.set(0, -0.09, 0.065); grip.rotation.x = -0.22;
+    g.add(slide, frame, barrelTip, grip);
   } else {
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.14), metal);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 8, 16), metal);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.042, 0.14), darkMetal);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 8, 16), goldSkin);
     ring.position.set(0, 0, 0.09);
-    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.16, 4), goldSkin);
-    blade.rotation.x = -Math.PI / 2.4; blade.position.set(0, -0.03, -0.13);
-    g.add(handle, ring, blade);
-  }
-  g.position.set(0.28, -0.24, -0.45);
-  return g;
-}
-
-// Сетевой мультиплеер по кнопке в верхнем углу
 let netChannel = null, netActive = false, remotePlayers = {};
 
 function toggleNetwork() {
   const btn = document.getElementById("netBtn");
-  if (!sbClient) {
-    alert("Впишите SB_URL и SB_KEY от Supabase в код, чтобы включить онлайн-сеть!");
-    return;
-  }
+  if (!sbClient) { alert("Впишите SB_URL и SB_KEY в начало скрипта!"); return; }
   netActive = !netActive;
   if (!netActive) {
     if (netChannel) { sbClient.removeChannel(netChannel); netChannel = null; }
-    for (const id in remotePlayers) {
-      const rp = Reflect.get(remotePlayers, id);
-      if (rp && rp.mesh) scene.remove(rp.mesh);
-    }
-    remotePlayers = {};
-    btn.classList.remove("on");
-    btn.innerText = "🌐 Сеть: ВЫКЛ";
-    addChatMessage("Сеть", "SYS", "Вы отключились от сетевой комнаты");
-    return;
+    for (const id in remotePlayers) { const rp = Reflect.get(remotePlayers, id); if (rp && rp.mesh) scene.remove(rp.mesh); }
+    remotePlayers = {}; btn.classList.remove("on"); btn.innerText = "🌐 Сеть: ВЫКЛ";
+    addChatMessage("Сеть", "SYS", "Отключено от сетевой комнаты"); return;
   }
-
-  btn.classList.add("on");
-  btn.innerText = "🌐 Онлайн: 1";
-  addChatMessage("Сеть", "SYS", "Подключение к общей комнате...");
-
+  btn.classList.add("on"); btn.innerText = "🌐 Онлайн: 1";
+  addChatMessage("Сеть", "SYS", "Подключение к комнате...");
   netChannel = sbClient.channel("so2-room-main", { config: { broadcast: { self: false } } });
   netChannel
     .on("broadcast", { event: "pos" }, ({ payload }) => {
@@ -316,6 +327,7 @@ function toggleNetwork() {
     })
     .subscribe();
 }
+
 function addChatMessage(sender, team, text) {
   const box = document.getElementById("chatMsgs"), row = document.createElement("div");
   const col = team === "CT" ? "#00bbf9" : (team === "T" ? "#ff9e00" : "#ffd60a");
@@ -330,10 +342,8 @@ function sendChat() {
   inp.value = "";
   addChatMessage("Вы (" + customId.slice(0, 4) + ")", playerTeam, txt);
   if (netChannel && netActive) netChannel.send({ type: "broadcast", event: "chat", payload: { id: customId, team: playerTeam, text: txt } });
-
   setTimeout(() => {
-    const aliveBots = bots.filter(b => b.alive);
-    if (!aliveBots.length) return;
+    const aliveBots = bots.filter(b => b.alive); if (!aliveBots.length) return;
     const ally = aliveBots.find(b => b.team === playerTeam) || aliveBots.at(0);
     const enemy = aliveBots.find(b => b.team !== playerTeam) || aliveBots.at(0);
     const low = txt.toLowerCase();
@@ -391,6 +401,49 @@ function playGunSound(freq, dur, vol) {
   } catch (e) {}
 }
 
+function createBotMesh(team) {
+  const group = new THREE.Group();
+  const isCT = team === "CT";
+  const suitMat = new THREE.MeshLambertMaterial({ color: isCT ? 0x1e3a8a : 0x78350f });
+  const vestMat = new THREE.MeshLambertMaterial({ color: isCT ? 0x0f172a : 0x292524 });
+  const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1c27d });
+  const gunMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.3 });
+
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), suitMat);
+  legL.position.set(-0.18, 0.36, 0); legL.castShadow = true;
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), suitMat);
+  legR.position.set(0.18, 0.36, 0); legR.castShadow = true;
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.36), suitMat);
+  torso.position.set(0, 1.06, 0); torso.castShadow = true;
+  const vest = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.56, 0.42), vestMat);
+  vest.position.set(0, 1.08, 0);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), isCT ? vestMat : skinMat);
+  head.position.set(0, 1.62, 0); head.castShadow = true;
+  const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.22, 0.43), isCT ? suitMat : vestMat);
+  helmet.position.set(0, 1.74, 0);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.08), new THREE.MeshBasicMaterial({ color: isCT ? 0x00f5d4 : 0xff2a5f }));
+  visor.position.set(0, 1.63, 0.18);
+
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.52), suitMat);
+  armL.position.set(-0.36, 1.22, 0.22); armL.rotation.y = 0.28;
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.52), suitMat);
+  armR.position.set(0.36, 1.22, 0.22); armR.rotation.y = -0.28;
+
+  const botGun = new THREE.Group();
+  const gBody = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.52), gunMat);
+  const gBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.32, 8), gunMat);
+  gBarrel.rotation.x = Math.PI / 2; gBarrel.position.set(0, 0.02, 0.38);
+  const gMag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.08), new THREE.MeshBasicMaterial({ color: isCT ? 0x00bbf9 : 0xff9e00 }));
+  gMag.position.set(0, -0.12, 0.08); gMag.rotation.x = -0.25;
+  botGun.add(gBody, gBarrel, gMag);
+  botGun.position.set(0.12, 1.18, 0.46);
+
+  group.add(legL, legR, torso, vest, head, helmet, visor, armL, armR, botGun);
+  scene.add(group);
+  return group;
+}
 let playerTeam = "CT", playerHP = 100, playerPos = new THREE.Vector3(0, 1.7, 32), playerVelY = 0, onGround = true;
 let yaw = 0, pitch = 0, scoreCT = 0, scoreT = 0, roundTime = 90, c4Planted = false, c4Timer = 35, c4Pos = new THREE.Vector3();
 let c4Progress = 0, c4Acting = false, gameActive = false, bots = new Array(), tracers = new Array();
@@ -418,24 +471,10 @@ function addKillFeed(text) {
   el.style.background = "#0009"; el.style.padding = "3px 8px"; el.style.borderRadius = "5px"; el.innerText = text;
   kf.appendChild(el); setTimeout(() => el.remove(), 3500);
 }
-
-function createBotMesh(team) {
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 0.45), new THREE.MeshLambertMaterial({ color: team === "CT" ? 0x1d4ed8 : 0xb45309 }));
-  body.position.y = 0.65; body.castShadow = true;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshLambertMaterial({ color: 0xf1c27d }));
-  head.position.y = 1.55; head.castShadow = true;
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.2), new THREE.MeshBasicMaterial({ color: team === "CT" ? 0x00f5d4 : 0xff2a5f }));
-  visor.position.set(0, 1.58, -0.14);
-  group.add(body, head, visor); scene.add(group);
-  return group;
-}
-
 function createBot(team, name, spawnPos) {
   const mesh = createBotMesh(team); mesh.position.copy(spawnPos);
   return { team, name, mesh, hp: 100, alive: true, targetPos: spawnPos.clone(), nextThink: 0, lastFire: 0 };
 }
-
 function startMatch(team) {
   if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   playerTeam = team; scoreCT = 0; scoreT = 0;
@@ -446,7 +485,6 @@ function startMatch(team) {
   equip(0); startRound();
   if (!gameActive) { gameActive = true; requestAnimationFrame(animate); }
 }
-
 document.getElementById("btnCT").onclick = () => startMatch("CT");
 document.getElementById("btnT").onclick = () => startMatch("T");
 
@@ -465,7 +503,6 @@ function startRound() {
   }
   updateHud();
 }
-
 function updateHud() {
   document.getElementById("hpTxt").innerText = "❤️ " + Math.max(0, playerHP);
   const w = WEAPONS.at(curW);
@@ -473,7 +510,6 @@ function updateHud() {
   document.getElementById("scCT").innerText = "CT: " + scoreCT;
   document.getElementById("scT").innerText = "T: " + scoreT;
 }
-
 function tryPlayerFire(now) {
   const w = WEAPONS.at(curW);
   if (reloading || now - lastShot < w.rate) return;
@@ -490,13 +526,13 @@ function tryPlayerFire(now) {
 
   for (const b of bots) {
     if (!b.alive || b.team === playerTeam) continue;
-    const headCenter = b.mesh.position.clone().add(new THREE.Vector3(0, 1.55, 0));
-    const bodyCenter = b.mesh.position.clone().add(new THREE.Vector3(0, 0.75, 0));
+    const headCenter = b.mesh.position.clone().add(new THREE.Vector3(0, 1.62, 0));
+    const bodyCenter = b.mesh.position.clone().add(new THREE.Vector3(0, 0.9, 0));
     const dHead = origin.distanceTo(headCenter);
     if (dHead < bestDist && new THREE.Ray(origin, dir).distanceSqToPoint(headCenter) < 0.08) { bestDist = dHead; hitBot = b; isHead = true; }
     else {
       const dBody = origin.distanceTo(bodyCenter);
-      if (dBody < bestDist && new THREE.Ray(origin, dir).distanceSqToPoint(bodyCenter) < 0.25) { bestDist = dBody; hitBot = b; isHead = false; }
+      if (dBody < bestDist && new THREE.Ray(origin, dir).distanceSqToPoint(bodyCenter) < 0.28) { bestDist = dBody; hitBot = b; isHead = false; }
     }
   }
   if (netChannel && netActive) {
@@ -512,24 +548,87 @@ function tryPlayerFire(now) {
       }
     }
   }
-
   const endPt = origin.clone().add(dir.clone().multiplyScalar(bestDist));
   if (!w.melee) addTracer(origin.clone().add(new THREE.Vector3(0, -0.1, 0)), endPt, 0xffd60a);
   if (hitBot) {
     hitBot.hp -= isHead ? w.dmg * 2.5 : w.dmg;
     if (hitBot.hp <= 0) {
-      hitBot.alive = false;
-      hitBot.mesh.rotation.x = Math.PI / 2;
-      hitBot.mesh.position.y = 0.2;
+      hitBot.alive = false; hitBot.mesh.rotation.x = Math.PI / 2; hitBot.mesh.position.y = 0.2;
       addKillFeed("Вы [" + w.name + (isHead ? " 🎯HS" : "") + "] " + hitBot.name);
     }
   }
   if (!w.auto) firing = false;
 }
-
 function startC4Action() { c4Acting = true; }
 function stopC4Action() { c4Acting = false; c4Progress = 0; }
 
+let joyVec = { x: 0, y: 0 }, joyTouchId = null, lookTouchId = null, lastLook = { x: 0, y: 0 };
+const joyZone = document.getElementById("joyZone"), joyStick = document.getElementById("joyStick");
+joyZone.addEventListener("touchstart", e => { e.stopPropagation(); const t = e.changedTouches[0]; if (t) joyTouchId = t.identifier; });
+joyZone.addEventListener("touchmove", e => {
+  e.stopPropagation();
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyTouchId) {
+      const r = joyZone.getBoundingClientRect();
+      const dx = Math.max(-40, Math.min(40, t.clientX - (r.left + 60)));
+      const dy = Math.max(-40, Math.min(40, t.clientY - (r.top + 60)));
+      joyStick.style.transform = "translate(" + dx + "px, " + dy + "px)";
+      joyVec.x = dx / 40; joyVec.y = dy / 40;
+    }
+  }
+});
+joyZone.addEventListener("touchend", e => {
+  for (const t of e.changedTouches) if (t.identifier === joyTouchId) { joyTouchId = null; joyVec = { x: 0, y: 0 }; joyStick.style.transform = "translate(0,0)"; }
+});
+document.getElementById("c").addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  if (t && lookTouchId === null) { lookTouchId = t.identifier; lastLook = { x: t.clientX, y: t.clientY }; }
+});
+document.getElementById("c").addEventListener("touchmove", e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      const sens = scoped ? 0.002 : 0.0055;
+      yaw -= (t.clientX - lastLook.x) * sens;
+      pitch = Math.max(-1.3, Math.min(1.3, pitch - (t.clientY - lastLook.y) * sens));
+      lastLook = { x: t.clientX, y: t.clientY };
+    }
+  }
+});
+document.getElementById("c").addEventListener("touchend", e => {
+  for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
+});
+function jump() { if (onGround) { playerVelY = 7.5; onGround = false; } }
+
+setInterval(() => {
+  if (!gameActive) return;
+  if (!c4Planted) {
+    roundTime--;
+    if (roundTime <= 0) { scoreCT++; addKillFeed("⏱️ Время вышло! Победа CT"); startRound(); return; }
+  } else {
+    c4Timer--; c4Led.visible = !c4Led.visible;
+    document.getElementById("c4Alert").innerText = "💣 БОМБА C4 УСТАНОВЛЕНА! (" + c4Timer + "с)";
+    if (c4Timer <= 0) { scoreT++; playGunSound(90, 0.8, 0.4); addKillFeed("💥 ВЗРЫВ C4! Победа T"); startRound(); return; }
+  }
+  document.getElementById("timer").innerText = c4Planted ? ("💣 " + c4Timer + "с") : (String(Math.floor(roundTime / 60)).padStart(2, "0") + ":" + String(roundTime % 60).padStart(2, "0"));
+  const aliveCT = bots.filter(b => b.team === "CT" && b.alive).length + (playerTeam === "CT" && playerHP > 0 ? 1 : 0);
+  const aliveT = bots.filter(b => b.team === "T" && b.alive).length + (playerTeam === "T" && playerHP > 0 ? 1 : 0);
+  if (aliveT === 0 && !c4Planted) { scoreCT++; addKillFeed("🛡️ Все террористы уничтожены!"); startRound(); }
+  else if (aliveCT === 0) { scoreT++; addKillFeed("💣 Спецназ уничтожен!"); startRound(); }
+}, 1000);
+
+let prevTime = performance.now(), lastNetSend = 0;
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - prevTime) / 1000); prevTime = now;
+  if (wMesh && wMesh.position.z < -0.45) wMesh.position.z += dt * 0.8;
+  if (firing) tryPlayerFire(now);
+
+  if (playerHP > 0) {
+    camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const move = new THREE.Vector3().addScaledVector(forward, -joyVec.y).addScaledVector(right, joyVec.x);
+    if (move.length() > 0) move.normalize().multiplyScalar(8.5 * dt);
 let joyVec = { x: 0, y: 0 }, joyTouchId = null, lookTouchId = null, lastLook = { x: 0, y: 0 };
 const joyZone = document.getElementById("joyZone"), joyStick = document.getElementById("joyStick");
 
@@ -703,7 +802,7 @@ function animate(now) {
     let enemyPos = null, enemyBot = null, minDist = 45;
     if (b.team !== playerTeam && playerHP > 0) {
       const d = b.mesh.position.distanceTo(playerPos);
-      const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+      const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
       if (d < minDist && rayHitsWall(bEye, playerPos.clone().sub(bEye).normalize(), d) >= d - 0.5) {
         minDist = d;
         enemyPos = playerPos.clone();
@@ -712,8 +811,8 @@ function animate(now) {
     for (const other of bots) {
       if (!other.alive || other.team === b.team) continue;
       const d = b.mesh.position.distanceTo(other.mesh.position);
-      const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
-      const oEye = other.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+      const bEye = b.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+      const oEye = other.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
       if (d < minDist && rayHitsWall(bEye, oEye.clone().sub(bEye).normalize(), d) >= d - 0.5) {
         minDist = d;
         enemyPos = oEye;
@@ -724,7 +823,7 @@ function animate(now) {
       b.mesh.lookAt(enemyPos.x, b.mesh.position.y, enemyPos.z);
       if (now - b.lastFire > 550) {
         b.lastFire = now;
-        addTracer(b.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), enemyPos, b.team === "CT" ? 0x00bbf9 : 0xff2a5f);
+        addTracer(b.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0)), enemyPos, b.team === "CT" ? 0x00bbf9 : 0xff2a5f);
         playGunSound(260, 0.08, 0.06);
         if (Math.random() < 0.35) {
           if (enemyBot) {
